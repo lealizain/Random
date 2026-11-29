@@ -1,4 +1,4 @@
-/* Internal Medicine Pay Atlas — rendering and interaction. No dependencies. */
+/* Stethoscope Income — rendering and interaction. No dependencies. */
 (function () {
   "use strict";
   var A = window.ATLAS, G = window.ATLAS_GEO;
@@ -441,11 +441,129 @@
     clear($("#db-axis")).append(h("div"), axis, h("div"));
   }
 
+  /* ---------- journal ---------- */
+  var J = (window.JOURNAL || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  var METRICS = [
+    { id: "netWorth", name: "Net worth" }, { id: "income", name: "Monthly income" }, { id: "saved", name: "Saved" },
+    { id: "invested", name: "Invested" }, { id: "debt", name: "Debt remaining" }
+  ];
+  var journalMetric = null, targetEntry = null;
+  function parseDate(d) { var p = d.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function longDate(d) { return parseDate(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }); }
+  function shortDate(d) { return parseDate(d).toLocaleDateString("en-US", { year: "numeric", month: "short", timeZone: "UTC" }); }
+  function money(n) {
+    var a = Math.abs(n), sign = n < 0 ? "−" : "";
+    if (a >= 1e6) return sign + "$" + (a / 1e6).toFixed(a % 1e6 ? 2 : 0) + "M";
+    if (a >= 1e4) return sign + "$" + (a / 1e3).toFixed(a % 1e3 ? 1 : 0) + "K";
+    return sign + "$" + Math.round(a).toLocaleString("en-US");
+  }
+  function niceStep(raw) { var p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+  function seriesFor(id) {
+    return J.filter(function (e) { return e.numbers && typeof e.numbers[id] === "number"; })
+      .map(function (e) { return { date: e.date, t: parseDate(e.date).getTime(), v: e.numbers[id], title: e.title }; })
+      .sort(function (a, b) { return a.t - b.t; });
+  }
+  function renderJournalChart() {
+    var host = $("#journal-chart"), avail = METRICS.filter(function (m) { return seriesFor(m.id).length > 0; });
+    var chips = clear($("#journal-metrics"));
+    clear(host);
+    if (!avail.length) {
+      $("#journal-chart-title").textContent = "Progress over time";
+      host.append(h("div", { class: "empty" }, h("strong", { text: "No figures logged yet" }), h("span", { text: "When an entry includes income, savings, debt or net worth, it is charted here." })));
+      return;
+    }
+    if (!journalMetric || !avail.some(function (m) { return m.id === journalMetric; })) journalMetric = avail[0].id;
+    avail.forEach(function (m) {
+      chips.append(h("button", { class: "chip", type: "button", "aria-pressed": String(m.id === journalMetric), text: m.name, onclick: function () { journalMetric = m.id; renderJournalChart(); } }));
+    });
+    var metric = avail.filter(function (m) { return m.id === journalMetric; })[0], pts = seriesFor(metric.id);
+    $("#journal-chart-title").textContent = metric.name + " over time";
+    $("#journal-chart-sub").textContent = pts.length + (pts.length === 1 ? " entry has" : " entries have") + " this figure. Hover or tap a point for the value.";
+    var W = Math.max(280, host.clientWidth || 720), Hh = 260, mL = 62, mR = 70, mT = 18, mB = 34;
+    var vs = pts.map(function (p) { return p.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+    if (lo === hi) { lo -= Math.abs(lo) * 0.1 || 1; hi += Math.abs(hi) * 0.1 || 1; }
+    var step = niceStep((hi - lo) / 3), y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
+    var t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+    var X = function (t) { return t1 === t0 ? (mL + W - mR) / 2 : mL + (t - t0) / (t1 - t0) * (W - mL - mR); };
+    var Y = function (v) { return mT + (1 - (v - y0) / (y1 - y0)) * (Hh - mT - mB); };
+    var svg = h("svg", { class: "line-chart", viewBox: "0 0 " + W + " " + Hh, width: W, height: Hh, role: "group", "aria-label": metric.name + " over time, " + pts.length + " points" });
+    for (var v = y0; v <= y1 + step / 2; v += step) {
+      svg.append(h("line", { class: "grid", x1: mL, x2: W - mR + 8, y1: Y(v), y2: Y(v) }),
+        h("text", { x: mL - 8, y: Y(v) + 4, "text-anchor": "end", text: money(v) }));
+    }
+    svg.append(h("line", { class: "axis", x1: mL, x2: W - mR + 8, y1: Hh - mB, y2: Hh - mB }));
+    var maxLabels = Math.max(2, Math.floor((W - mL - mR) / 84)), every = Math.ceil(pts.length / maxLabels);
+    pts.forEach(function (p, i) {
+      if (i % every === 0 || i === pts.length - 1) {
+        if (i !== pts.length - 1 && X(t1) - X(p.t) < 72) return;
+        svg.append(h("text", { x: X(p.t), y: Hh - mB + 20, "text-anchor": "middle", text: shortDate(p.date) }));
+      }
+    });
+    if (pts.length > 1) {
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1); }).join(" ");
+      svg.append(h("path", { class: "wash", d: d + " L" + X(t1).toFixed(1) + " " + (Hh - mB) + " L" + X(t0).toFixed(1) + " " + (Hh - mB) + " Z" }),
+        h("path", { class: "series", d: d }));
+    }
+    var cross = h("line", { class: "cross", y1: mT, y2: Hh - mB, hidden: true });
+    svg.append(cross);
+    pts.forEach(function (p) {
+      svg.append(h("circle", { class: "pt", cx: X(p.t), cy: Y(p.v), r: 5 }),
+        h("circle", {
+          class: "pt-hit", cx: X(p.t), cy: Y(p.v), r: 16, tabindex: "0", role: "img", "aria-label": longDate(p.date) + ": " + usd(p.v).replace("$-", "−$"),
+          tip: { t: longDate(p.date), v: money(p.v), s: metric.name + " · " + p.title },
+          onpointerenter: function () { cross.setAttribute("x1", X(p.t)); cross.setAttribute("x2", X(p.t)); cross.removeAttribute("hidden"); },
+          onpointerleave: function () { cross.setAttribute("hidden", ""); }
+        }));
+    });
+    var last = pts[pts.length - 1];
+    svg.append(h("text", { class: "end-label", x: X(last.t) + 10, y: Y(last.v) + 4, text: money(last.v) }));
+    host.append(svg);
+  }
+  function entryLink(id) { return location.href.split("#")[0] + "#entry-" + id; }
+  function renderJournal() {
+    var hasExample = J.some(function (e) { return e.example; }), real = J.filter(function (e) { return !e.example; });
+    $("#journal-example-note").hidden = !hasExample;
+    $("#journal-band-meta").textContent = real.length ? "Latest: " + real[0].title + " →" : "Read the journal →";
+    var host = clear($("#journal-entries"));
+    if (!J.length) {
+      host.append(h("div", { class: "card empty" }, h("strong", { text: "The first entry is on its way" }), h("span", { text: "Entries will appear here, newest first." })));
+    }
+    J.forEach(function (e) {
+      var nums = null;
+      if (e.numbers) {
+        nums = h("dl", { class: "entry-nums" });
+        METRICS.forEach(function (m) { if (typeof e.numbers[m.id] === "number") nums.append(h("div", null, h("dt", { text: m.name }), h("dd", { text: usd(Math.abs(e.numbers[m.id])).replace("$", e.numbers[m.id] < 0 ? "−$" : "$") }))); });
+      }
+      var status = h("span", { role: "status" });
+      host.append(h("article", { class: "card entry" + (targetEntry === e.id ? " is-target" : ""), id: "entry-card-" + e.id },
+        h("div", { class: "entry-meta" },
+          h("span", { class: "entry-date", text: longDate(e.date) }),
+          e.example ? h("span", { class: "tag", text: "Example" }) : null,
+          (e.tags || []).map(function (t) { return h("span", { class: "tag", text: t }); })),
+        h("h2", { text: e.title }),
+        h("div", { class: "entry-body" }, (e.body || []).map(function (par) { return h("p", { text: par }); })),
+        nums,
+        h("div", { class: "entry-foot" },
+          h("button", {
+            class: "link-btn", type: "button", text: "Copy link to this entry",
+            onclick: function () {
+              var url = entryLink(e.id);
+              var done = function () { status.textContent = "Link copied"; }, fail = function () { status.textContent = url; };
+              try { navigator.clipboard.writeText(url).then(done, fail); } catch (err) { fail(); }
+            }
+          }), status)));
+    });
+    renderJournalChart();
+  }
+
   /* ---------- routing & theme ---------- */
-  var VIEWS = ["overview", "specialties", "explorer", "cities", "practice", "method"];
+  var VIEWS = ["overview", "journal", "specialties", "explorer", "cities", "practice", "method"];
   var lastView = null;
   function route() {
     var v = (location.hash || "").replace("#", "");
+    var wanted = v.indexOf("entry-") === 0 ? v.slice(6) : null;
+    if (wanted) v = "journal";
+    if (wanted !== targetEntry) { targetEntry = wanted; renderJournal(); }
     if (VIEWS.indexOf(v) < 0) v = "overview";
     document.querySelectorAll("[data-view]").forEach(function (sec) { sec.hidden = sec.dataset.view !== v; });
     document.querySelectorAll("[data-nav]").forEach(function (a) {
@@ -455,8 +573,13 @@
     if (lastView && lastView !== v) window.scrollTo(0, 0);
     lastView = v; hideTip();
     if (v === "overview") renderEcg();
+    if (v === "journal") {
+      renderJournalChart();
+      var card = targetEntry && document.getElementById("entry-card-" + targetEntry);
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: "start" });
+    }
   }
-  function renderAll() { renderOverview(); renderSpecialties(); renderExplorer(); renderCities(); renderPractice(); }
+  function renderAll() { renderOverview(); renderSpecialties(); renderExplorer(); renderCities(); renderPractice(); renderJournal(); }
 
   $("#theme-btn").addEventListener("click", function () {
     var next = isDark() ? "light" : "dark";
@@ -473,4 +596,6 @@
 
   fillSelects(); syncSelects(); renderAll(); route();
   window.addEventListener("hashchange", route);
+  var resizeTimer = null;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (lastView === "journal") renderJournalChart(); }, 150); });
 })();
