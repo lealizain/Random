@@ -1,52 +1,61 @@
-/* Stethoscope Income — journal entries.
+/* Stethoscope Income — journal.
 
-   HOW TO ADD AN ENTRY
-   Copy one { ... } block below, paste it at the top of the list, and change the fields.
+   CHART LABEL
+   Fill these in when you are ready. Empty fields show as "Not filled in yet". */
+window.JOURNAL_META = {
+  name: "",     // your name or a pen name
+  goal: "",     // the goal, in one line (shown as "Chief complaint")
+  opened: ""    // date of the first real note, YYYY-MM-DD
+};
+
+/* NOTES
+   Each note is a SOAP note. Copy one { ... } block, paste it at the top of the
+   list, and change the fields.
      id       short, unique, lowercase with hyphens. It becomes the share link: #entry-<id>
      date     YYYY-MM-DD
      title    the headline
-     tags     optional short labels
-     body     one string per paragraph
-     numbers  optional. Any of: income (earned that month), saved, invested,
+     type     optional, such as "Monthly check-in"
+     s        Subjective: how the month felt, in your own words
+     numbers  Objective. Any of: income (earned that month), saved, invested,
               debt (total still owed), netWorth. Whole dollars, no commas.
-              Entries with numbers are charted on the Journal page.
+     a        Assessment: what the numbers mean, what worked and what did not
+     p        Plan: the next move
 
-   The three entries below are EXAMPLES with made-up figures. They are flagged
-   `example: true`, which shows an "Example" label on the site. Delete them when
-   the first real entry goes in. */
+   The three notes below are SPECIMENS with made-up figures. They are flagged
+   `example: true`, which stamps them "Specimen" on the site. Delete them when
+   the first real note goes in. */
 window.JOURNAL = [
   {
-    id: "example-month-three",
+    id: "specimen-month-three",
     date: "2026-11-01",
-    title: "Example: a month where a side project paid",
+    title: "Specimen: a month where a side project paid",
+    type: "Monthly check-in",
     example: true,
-    tags: ["Monthly check-in", "Side income"],
-    body: [
-      "This is a sample entry that shows how a monthly check-in looks. Replace it with your own.",
-      "A real entry might cover what came in, what went out, one decision that worked and one that did not."
-    ],
-    numbers: { income: 10100, saved: 2800, invested: 1500, debt: 176900, netWorth: -141500 }
+    s: "Sample text. This is where the month goes in your own words: the worry, the win, the thing that kept coming up.",
+    numbers: { income: 10100, saved: 2800, invested: 1500, debt: 176900, netWorth: -141500 },
+    a: "Sample text. What the numbers mean: which decision worked, which did not, and why you think so.",
+    p: "Sample text. The next move, written down so the following note can check whether it happened."
   },
   {
-    id: "example-month-two",
+    id: "specimen-month-two",
     date: "2026-10-01",
-    title: "Example: the second check-in",
+    title: "Specimen: the second check-in",
+    type: "Monthly check-in",
     example: true,
-    tags: ["Monthly check-in"],
-    body: [
-      "Sample text. Short entries are fine: a few sentences and the month's numbers are enough to keep the chart moving."
-    ],
-    numbers: { income: 9400, saved: 2300, invested: 1200, debt: 178600, netWorth: -146200 }
+    s: "Sample text. Short notes are fine. A few sentences and the month's numbers keep the trace moving.",
+    numbers: { income: 9400, saved: 2300, invested: 1200, debt: 178600, netWorth: -146200 },
+    a: "Sample text.",
+    p: "Sample text."
   },
   {
-    id: "example-month-one",
+    id: "specimen-month-one",
     date: "2026-09-01",
-    title: "Example: the starting line",
+    title: "Specimen: the starting line",
+    type: "Baseline",
     example: true,
-    tags: ["Baseline"],
-    body: [
-      "Sample text. A first entry usually sets the baseline: what is owed, what is saved, and what the goal is."
-    ],
-    numbers: { income: 9000, saved: 2000, invested: 1000, debt: 180000, netWorth: -150000 }
+    s: "Sample text. A first note usually sets the baseline: what is owed, what is saved, and what the goal is.",
+    numbers: { income: 9000, saved: 2000, invested: 1000, debt: 180000, netWorth: -150000 },
+    a: "Sample text.",
+    p: "Sample text."
   }
 ];
