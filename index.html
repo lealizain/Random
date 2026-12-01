@@ -8,14 +8,26 @@
 <meta name="description" content="What physicians earn, and a running log of one money-making journey in medicine. Pay for every internal medicine subspecialty across U.S. cities, suburbs and rural areas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@500..800&family=Outfit:wght@500..800&family=Space+Grotesk:wght@500..700&display=swap">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
+<div class="lookbar" role="region" aria-label="Design preview">
+  <div class="wrap lookbar-row">
+    <span class="lookbar-label">Preview · pick a look</span>
+    <div class="lookbar-btns" role="group" aria-label="Choose a look">
+      <button type="button" data-look-btn="clean" aria-pressed="true"><b>1</b> Clean</button>
+      <button type="button" data-look-btn="dark" aria-pressed="false"><b>2</b> Dark</button>
+      <button type="button" data-look-btn="editorial" aria-pressed="false"><b>3</b> Editorial</button>
+      <button type="button" data-look-btn="pop" aria-pressed="false"><b>4</b> Bright</button>
+    </div>
+  </div>
+</div>
+
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#overview" aria-label="Stethoscope Income, home">
-      <span class="brand-tabs" aria-hidden="true"><span class="t-s">S</span><span class="t-i">I</span></span>
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect class="bm-bg" width="36" height="36" rx="10"/><path class="bm-line" d="M6 20h6l2.4-5 3.4 11 4-19 3 13h5.2" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-name">Stethoscope Income</span>
     </a>
     <nav class="nav" aria-label="Sections">
@@ -33,55 +45,53 @@
 <main>
   <!-- ================= Overview ================= -->
   <section class="view" data-view="overview">
-    <div class="wrap hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Physician pay on file · 2025 data</p>
-        <h1 class="display d-xl">What the white coat <span class="mark m-general">pays.</span></h1>
-        <p class="lede">Pay for 24 internal medicine career paths, priced across 60 U.S. metros, their suburbs and rural areas. Plus one running log of a money-making journey in medicine.</p>
-        <div class="btn-row">
-          <a class="btn btn-solid" href="#explorer">Price a specialty</a>
-          <a class="btn btn-line" href="#journal">Read the journal</a>
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><span class="grid-lines"></span></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>U.S. physician pay · 2025 data</p>
+          <h1 class="h-hero">What the white coat <em>pays.</em></h1>
+          <p class="lede">Pay for 24 internal medicine career paths, priced across 60 U.S. metros, their suburbs and rural areas. Plus one running log of a money-making journey in medicine.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#explorer">Price a specialty</a>
+            <a class="btn btn-ghost" href="#journal">Read the journal</a>
+          </div>
         </div>
-      </div>
-      <div class="sheet cover">
-        <div class="sheet-head">Cover sheet</div>
-        <dl class="fields two">
-          <div class="span"><dt>Subject</dt><dd>Internal medicine physicians, United States</dd></div>
-          <div><dt>Paths on file</dt><dd>24</dd></div>
-          <div><dt>Metros on file</dt><dd>60</dd></div>
-          <div><dt>Pay year</dt><dd>2025</dd></div>
-          <div><dt>Status</dt><dd>12 published, 12 estimated</dd></div>
-          <div class="span"><dt>Source</dt><dd>Doximity 2026 Physician Compensation Report</dd></div>
-        </dl>
+        <div class="hero-art">
+          <svg class="art-pulse" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+            <path class="art-pulse-path" pathLength="1" d="M0 96 H86 l10 -16 l12 30 l16 -86 l14 100 l10 -28 H250 l10 -14 l12 26 l14 -62 l13 74 l9 -24 H410 l10 -18 l12 32 l16 -98 l14 112 l10 -28 H600"/>
+          </svg>
+          <div class="art-card" id="art-card"></div>
+        </div>
       </div>
     </div>
 
-    <div class="figures" aria-label="Headline figures"><div class="wrap figures-row" id="stats"></div></div>
+    <div class="wrap"><div class="stats" id="stats"></div></div>
 
     <div class="wrap section" id="pay-index">
       <div class="section-head">
         <div>
           <p class="eyebrow">National averages · full-time physicians</p>
-          <h2 class="display d-lg">24 paths, filed by pay</h2>
+          <h2 class="h-section">24 paths, ranked by pay</h2>
         </div>
-        <p>Every strip is drawn to scale from $0. The color is the organ system, the way a records room color-codes its charts. Select a strip to price it.</p>
+        <p>Every bar is drawn to scale from $0. Select one to price it by city, suburb and rural area.</p>
       </div>
       <div class="legend" id="group-legend"></div>
-      <div class="strips" id="rank-bars"></div>
-      <p class="fine">Solid strips are published survey averages from the Doximity 2026 Physician Compensation Report. Hatched strips are estimates for paths the report does not list; the basis for each is on its card under <a href="#specialties">Paths</a>.</p>
+      <div class="panel bars reveal" id="rank-bars"></div>
+      <p class="fine">Solid bars are published survey averages from the Doximity 2026 Physician Compensation Report. Striped bars are estimates for paths the report does not list; the basis for each is on its card under <a href="#specialties">Paths</a>.</p>
     </div>
 
-    <div class="wrap section split">
-      <div class="split-copy">
-        <p class="eyebrow">Pay explorer</p>
-        <h2 class="display d-lg">Same job. Six prices.</h2>
-        <p class="lede-s">Where you practice and who signs the paycheck move the number as much as the specialty does. The explorer prices any path in any metro, read like a lab report: result, flag, range.</p>
-        <a class="btn btn-solid" href="#explorer">Open the explorer</a>
-      </div>
-      <div class="sheet split-sheet">
-        <div class="sheet-head"><span>Result sheet</span><span>Cardiovascular disease · United States</span></div>
-        <div class="scroll-x" id="home-sheet"></div>
-        <p class="sheet-foot">Reference value: national average $604,635. Results marked ≈ are modeled from published averages.</p>
+    <div class="band">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Pay explorer</p>
+            <h2 class="h-section">Same job. Six prices.</h2>
+          </div>
+          <p>Where you practice and who signs the paycheck move the number as much as the specialty does. Here is cardiology across the United States.</p>
+        </div>
+        <div class="price-grid reveal" id="home-prices"></div>
+        <a class="btn btn-primary" href="#explorer">Open the explorer</a>
       </div>
     </div>
 
@@ -89,77 +99,83 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">The journal</p>
-          <h2 class="display d-lg">Progress notes, for money</h2>
+          <h2 class="h-section">A money log, kept in the open</h2>
         </div>
-        <p>The other half of this site is a money log. Each entry is written the way a clinician charts a visit, as a SOAP note.</p>
+        <p>The other half of this site is one money-making journey in medicine, logged entry by entry. Every entry answers the same four questions.</p>
       </div>
-      <div class="soap-cards">
-        <div class="sheet soap-card"><span class="tab m-cancer" aria-hidden="true">S</span><h3>Subjective</h3><p>How the month felt. The worry, the win, the thing that kept coming up.</p></div>
-        <div class="sheet soap-card"><span class="tab m-lung" aria-hidden="true">O</span><h3>Objective</h3><p>The numbers. Income, saved, invested, debt remaining and net worth.</p></div>
-        <div class="sheet soap-card"><span class="tab m-systems" aria-hidden="true">A</span><h3>Assessment</h3><p>What the numbers mean. What worked, what did not, and why.</p></div>
-        <div class="sheet soap-card"><span class="tab m-gut" aria-hidden="true">P</span><h3>Plan</h3><p>The next move, written down so the following entry can check it.</p></div>
+      <div class="feature-grid">
+        <div class="panel feature reveal">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>
+          <h3>How it felt</h3><p>The worry, the win, the thing that kept coming up that month.</p>
+        </div>
+        <div class="panel feature reveal">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+          <h3>The numbers</h3><p>Income, saved, invested, debt remaining and net worth.</p>
+        </div>
+        <div class="panel feature reveal">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/></svg>
+          <h3>What it means</h3><p>What worked, what did not, and why.</p>
+        </div>
+        <div class="panel feature reveal">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <h3>What's next</h3><p>The next move, written down so the following entry can check it.</p>
+        </div>
       </div>
-      <a class="btn btn-line" href="#journal" id="journal-band-meta">Read the journal</a>
+      <a class="btn btn-ghost" href="#journal" id="journal-band-meta">Read the journal</a>
     </div>
 
     <div class="wrap section">
       <div class="section-head">
         <div>
           <p class="eyebrow">60 metros · all physicians · not adjusted for cost of living</p>
-          <h2 class="display d-lg">Where it pays</h2>
+          <h2 class="h-section">Where it pays</h2>
         </div>
         <p>The top of the list is mid-sized and inland. Several famous academic hubs sit at the bottom, where many physicians want to live and employers do not need to pay a premium.</p>
       </div>
       <div class="two-lists">
-        <div><h3 class="list-head m-systems">Five highest-paying metros</h3><ol class="pay-list" id="home-top"></ol></div>
-        <div><h3 class="list-head m-lung">Five lowest-paying metros</h3><ol class="pay-list" id="home-low"></ol></div>
+        <div class="panel reveal"><h3 class="list-head up">Five highest-paying metros</h3><ol class="pay-list" id="home-top"></ol></div>
+        <div class="panel reveal"><h3 class="list-head down">Five lowest-paying metros</h3><ol class="pay-list" id="home-low"></ol></div>
       </div>
-      <a class="btn btn-line" href="#cities">See all 60 on the map</a>
+      <a class="btn btn-ghost" href="#cities">See all 60 on the map</a>
     </div>
   </section>
 
   <!-- ================= Explorer ================= -->
   <section class="view" data-view="explorer" hidden>
-    <div class="wrap hero hero-sm">
-      <div class="hero-copy">
-        <p class="eyebrow">Pay explorer · modeled annual pay</p>
-        <h1 class="display d-xl2">Price a specialty</h1>
-        <p class="lede-s">Fill in the requisition. The result sheet prices that path in the urban core, the suburbs and nearby rural areas, for private practice and public employers.</p>
-      </div>
-      <form class="sheet req" onsubmit="return false">
-        <div class="sheet-head">Requisition</div>
-        <div class="req-field"><label for="sel-spec-explorer">Specialty</label><select id="sel-spec-explorer" data-bind="spec"></select></div>
-        <div class="req-field"><label for="sel-metro-explorer">Metro area</label><select id="sel-metro-explorer" data-bind="metro"></select></div>
-      </form>
+    <div class="wrap page-head">
+      <p class="eyebrow">Pay explorer · modeled annual pay</p>
+      <h1 class="h-page">Price a specialty</h1>
+      <p class="lede">Choose a path and a metro area. See what it pays in the urban core, the suburbs and nearby rural areas, for private practice and for public employers.</p>
     </div>
-    <div class="wrap" aria-live="polite">
-      <div class="band" id="ex-band"></div>
-      <div class="sheet band-sheet">
-        <div class="scroll-x" id="ex-sheet"></div>
-        <p class="sheet-foot" id="ex-note"></p>
+    <div class="wrap">
+      <form class="panel controls" onsubmit="return false">
+        <div class="field"><label for="sel-spec-explorer">Specialty</label><select id="sel-spec-explorer" data-bind="spec"></select></div>
+        <div class="field"><label for="sel-metro-explorer">Metro area</label><select id="sel-metro-explorer" data-bind="metro"></select></div>
+      </form>
+      <div aria-live="polite">
+        <div class="panel summary" id="ex-summary"></div>
+        <div class="price-grid" id="ex-prices"></div>
+        <p class="fine" id="ex-note"></p>
       </div>
     </div>
     <div class="wrap section">
       <div class="section-head">
         <div>
-          <p class="eyebrow" id="ex-ranges-eyebrow">Reference ranges</p>
-          <h2 class="display d-lg">Every path in this market</h2>
+          <p class="eyebrow" id="ex-ranges-eyebrow">Pay ranges</p>
+          <h2 class="h-section">Every path in this market</h2>
         </div>
-        <p>Each strip runs from the lowest of the six prices (public employer, urban core) to the highest (private practice, rural). Select a row to load it above.</p>
+        <p>Each bar runs from the lowest of the six prices (public employer, urban core) to the highest (private practice, rural). Select a row to load it above.</p>
       </div>
-      <div class="ranges" id="ex-ranges"></div>
-      <p class="fine">Hatched strips are paths whose national figure is an estimate. The highlighted row is the specialty on the requisition.</p>
+      <div class="panel ranges reveal" id="ex-ranges"></div>
     </div>
   </section>
 
   <!-- ================= Paths ================= -->
   <section class="view" data-view="specialties" hidden>
-    <div class="wrap hero hero-sm">
-      <div class="hero-copy">
-        <p class="eyebrow">Paths · the full file</p>
-        <h1 class="display d-xl2">Twenty-four paths, one residency</h1>
-        <p class="lede-s">All 21 subspecialties certified by the American Board of Internal Medicine, plus allergy and immunology, hospital medicine and general internal medicine itself.</p>
-      </div>
+    <div class="wrap page-head">
+      <p class="eyebrow">Paths</p>
+      <h1 class="h-page">Twenty-four paths, one residency</h1>
+      <p class="lede">All 21 subspecialties certified by the American Board of Internal Medicine, plus allergy and immunology, hospital medicine and general internal medicine itself.</p>
     </div>
     <div class="wrap">
       <div class="filters">
@@ -167,7 +183,7 @@
           <span class="field-label" id="group-label">Organ system or focus</span>
           <div class="chips" id="group-chips" role="group" aria-labelledby="group-label"></div>
         </div>
-        <div class="req-field inline">
+        <div class="field narrow">
           <label for="sort-spec">Sort by</label>
           <select id="sort-spec">
             <option value="pay">Pay, highest first</option>
@@ -182,54 +198,49 @@
 
   <!-- ================= Cities ================= -->
   <section class="view" data-view="cities" hidden>
-    <div class="wrap hero hero-sm">
-      <div class="hero-copy">
-        <p class="eyebrow">Cities · 60 metros · all physicians</p>
-        <h1 class="display d-xl2">Where it pays</h1>
-        <p class="lede-s">Average pay for all physicians in the 60 metro areas Doximity reports. The highest-paying metros are mid-sized and inland; several famous academic hubs sit at the bottom.</p>
-      </div>
-      <form class="sheet req" onsubmit="return false">
-        <div class="sheet-head">Requisition</div>
-        <div class="req-field"><label for="sel-spec-cities">Price this specialty in the selected metro</label><select id="sel-spec-cities" data-bind="spec"></select></div>
-      </form>
+    <div class="wrap page-head">
+      <p class="eyebrow">Cities · 60 metros · all physicians</p>
+      <h1 class="h-page">Where it pays</h1>
+      <p class="lede">Average pay for all physicians in the 60 metro areas Doximity reports. The highest-paying metros are mid-sized and inland; several famous academic hubs sit at the bottom.</p>
     </div>
     <div class="wrap">
+      <form class="panel controls" onsubmit="return false">
+        <div class="field"><label for="sel-spec-cities">Price this specialty in the selected metro</label><select id="sel-spec-cities" data-bind="spec"></select></div>
+      </form>
       <div class="map-grid">
-        <div class="sheet">
-          <div class="sheet-head"><span>Map · average physician pay</span><span class="scale" id="map-scale"></span></div>
+        <div class="panel map-panel">
+          <div class="panel-head"><h2>Average physician pay by metro</h2><span class="scale" id="map-scale"></span></div>
           <div class="map-wrap" id="map-host"></div>
-          <p class="sheet-foot">Select a dot to load the metro. Figures are not adjusted for cost of living.</p>
+          <p class="fine">Select a dot to load the metro. Figures are not adjusted for cost of living.</p>
         </div>
-        <div class="sheet" id="metro-detail"></div>
+        <div class="panel" id="metro-detail"></div>
       </div>
     </div>
     <div class="wrap section">
       <div class="section-head">
         <div>
           <p class="eyebrow">Ranked · average annual pay, all specialties</p>
-          <h2 class="display d-lg">All 60 metros</h2>
+          <h2 class="h-section">All 60 metros</h2>
         </div>
         <p>Select a row to load it on the map. The spread from first to last is $114,193 a year.</p>
       </div>
-      <div class="metro-list" id="metro-list"></div>
+      <div class="panel metro-list reveal" id="metro-list"></div>
     </div>
   </section>
 
   <!-- ================= Employers ================= -->
   <section class="view" data-view="practice" hidden>
-    <div class="wrap hero hero-sm">
-      <div class="hero-copy">
-        <p class="eyebrow">Employers · private vs public</p>
-        <h1 class="display d-xl2">Who signs the paycheck</h1>
-        <p class="lede-s">The same physician earns very different amounts depending on the employer. Private groups sit at the top of the pay table, and government employers sit at the bottom.</p>
-      </div>
+    <div class="wrap page-head">
+      <p class="eyebrow">Employers · private vs public</p>
+      <h1 class="h-page">Who signs the paycheck</h1>
+      <p class="lede">The same physician earns very different amounts depending on the employer. Private groups sit at the top of the pay table, and government employers sit at the bottom.</p>
     </div>
-    <div class="figures"><div class="wrap figures-row" id="practice-stats"></div></div>
+    <div class="wrap"><div class="stats" id="practice-stats"></div></div>
     <div class="wrap section">
       <div class="section-head">
         <div>
           <p class="eyebrow">Published survey averages · all specialties · 2025</p>
-          <h2 class="display d-lg">11 practice settings</h2>
+          <h2 class="h-section">11 practice settings</h2>
         </div>
         <p>“Private practice” on this site is the mean of the three physician-practice settings. “Public” is the government setting: the VA, military, and state and county employers.</p>
       </div>
@@ -238,14 +249,14 @@
         <span><i class="sw k-public"></i>Public (government)</span>
         <span><i class="sw k-other"></i>Other employers</span>
       </div>
-      <div class="strips" id="setting-bars"></div>
+      <div class="panel bars reveal" id="setting-bars"></div>
       <p class="fine">Source: Doximity 2026 Physician Compensation Report.</p>
     </div>
     <div class="wrap section">
       <div class="section-head">
         <div>
           <p class="eyebrow">Modeled national pay in each sector</p>
-          <h2 class="display d-lg">Private vs public, path by path</h2>
+          <h2 class="h-section">Private vs public, path by path</h2>
         </div>
         <p>The gap is about 50% for every path because the same sector ratio is applied to each one.</p>
       </div>
@@ -253,77 +264,54 @@
         <span><i class="dot d-public"></i>Public (government)</span>
         <span><i class="dot d-private"></i>Private practice</span>
       </div>
-      <div class="dumbbells" id="dumbbells"></div>
+      <div class="panel dumbbells reveal" id="dumbbells"></div>
     </div>
   </section>
 
   <!-- ================= Journal ================= -->
   <section class="view" data-view="journal" hidden>
-    <div class="wrap hero hero-sm">
-      <div class="hero-copy">
-        <p class="eyebrow">The journal · a money log, charted</p>
-        <h1 class="display d-xl2">Progress <span class="mark m-cancer">notes</span></h1>
-        <p class="lede-s">One money-making journey in medicine, written the way a clinician charts a visit: how it felt, the numbers, what they mean, and the plan.</p>
-      </div>
-      <div class="sheet req">
-        <div class="sheet-head">Chart label</div>
-        <dl class="fields" id="chart-label"></dl>
-      </div>
+    <div class="wrap page-head">
+      <p class="eyebrow">The journal</p>
+      <h1 class="h-page">A money log, kept in the open</h1>
+      <p class="lede">One money-making journey in medicine, logged entry by entry: how it felt, the numbers, what they mean, and what comes next.</p>
+      <p class="byline" id="journal-byline" hidden></p>
     </div>
-    <div class="flowsheet">
-      <div class="wrap flowsheet-inner">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Flowsheet · figures from every note</p>
-            <h2 class="display d-md">Vital signs</h2>
-          </div>
-          <p>The figures each note records, side by side. The trace follows whichever one is selected.</p>
-        </div>
-        <div class="chips" id="journal-metrics" role="group" aria-label="Figure to trace"></div>
-        <div class="vitals">
-          <div class="scroll-x" id="journal-flow"></div>
-          <figure class="trace" id="journal-trace"></figure>
-        </div>
-        <p class="fine" id="journal-example-note" hidden>Notes stamped “Specimen” are samples with made-up figures. They show the layout until the first real note is filed.</p>
+    <div class="wrap">
+      <div class="panel trend">
+        <div class="panel-head"><h2 id="journal-chart-title">Progress over time</h2><div class="chips" id="journal-metrics" role="group" aria-label="Figure to chart"></div></div>
+        <div id="journal-trace"></div>
+        <div class="scroll-x" id="journal-flow"></div>
+        <p class="fine" id="journal-example-note" hidden>Entries marked “Sample” use made-up figures. They show the layout until the first real entry is published.</p>
       </div>
     </div>
     <div class="wrap section">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Filed newest first</p>
-          <h2 class="display d-lg">The notes</h2>
-        </div>
-      </div>
+      <div class="section-head"><div><p class="eyebrow">Newest first</p><h2 class="h-section">Entries</h2></div></div>
       <div class="entries" id="journal-entries"></div>
-      <p class="fine">Personal experience, shared for interest. Nothing in these notes is financial advice.</p>
+      <p class="fine">Personal experience, shared for interest. Nothing in these entries is financial advice.</p>
     </div>
   </section>
 
   <!-- ================= Method ================= -->
   <section class="view" data-view="method" hidden>
-    <div class="wrap hero hero-sm">
-      <div class="hero-copy">
-        <p class="eyebrow">Method · read before quoting a figure</p>
-        <h1 class="display d-xl2">Measured or modeled</h1>
-        <p class="lede-s">No public survey reports pay for every subspecialty in every city, suburb and rural area by employer type. This site combines published averages with a simple, stated model.</p>
-      </div>
+    <div class="wrap page-head">
+      <p class="eyebrow">Method</p>
+      <h1 class="h-page">What is measured, what is modeled</h1>
+      <p class="lede">No public survey reports pay for every subspecialty in every city, suburb and rural area by employer type. This site combines published averages with a simple, stated model.</p>
     </div>
     <div class="wrap">
-      <div class="sheet prose">
-        <div class="sheet-head">Method sheet</div>
-        <div class="prose-body">
-          <h2>Published figures</h2>
-          <p><span class="pill p-solid">Survey</span> Three sets of numbers come directly from the <a href="https://www.doximity.com/reports/physician-compensation-report/2026" target="_blank" rel="noopener">Doximity 2026 Physician Compensation Report</a>, which covers pay earned in 2025 and adjusts for specialty, metro, gender, experience and hours:</p>
-          <ul>
-            <li>National average pay for 12 specialties: cardiology, gastroenterology, oncology, hematology, pulmonology, nephrology, internal medicine, infectious disease, allergy and immunology, rheumatology, endocrinology and geriatrics.</li>
-            <li>Average pay for all physicians in 60 metro areas, and which metros rank in the top and bottom 10 after a cost-of-living adjustment.</li>
-            <li>Average pay for all physicians in 11 practice settings. The national all-physician average is $438,269.</li>
-          </ul>
-          <h2>Estimates for the other 12 paths</h2>
-          <p><span class="pill p-hatch">Estimate</span> Doximity does not publish averages for interventional cardiology, electrophysiology, critical care, hospital medicine, sleep medicine and several small fields. Those are drawn hatched and marked “Est.” throughout. Interventional cardiology and electrophysiology scale the Doximity cardiology average by ratios from MedAxiom's 2025 cardiology survey as reported by Becker's ASC Review. The rest are pegged to the nearest published specialty or to salary-aggregator figures, with the basis stated on each path's card. Treat them as rough guides.</p>
-          <h2>The place and employer model</h2>
-          <p><span class="pill p-line">Modeled</span> Every figure marked “≈” is the product of three factors:</p>
-          <pre class="formula">pay ≈ specialty average × place factor × employer factor
+      <div class="panel prose">
+        <h2>Published figures</h2>
+        <p><span class="pill p-solid">Survey</span> Three sets of numbers come directly from the <a href="https://www.doximity.com/reports/physician-compensation-report/2026" target="_blank" rel="noopener">Doximity 2026 Physician Compensation Report</a>, which covers pay earned in 2025 and adjusts for specialty, metro, gender, experience and hours:</p>
+        <ul>
+          <li>National average pay for 12 specialties: cardiology, gastroenterology, oncology, hematology, pulmonology, nephrology, internal medicine, infectious disease, allergy and immunology, rheumatology, endocrinology and geriatrics.</li>
+          <li>Average pay for all physicians in 60 metro areas, and which metros rank in the top and bottom 10 after a cost-of-living adjustment.</li>
+          <li>Average pay for all physicians in 11 practice settings. The national all-physician average is $438,269.</li>
+        </ul>
+        <h2>Estimates for the other 12 paths</h2>
+        <p><span class="pill p-soft">Estimate</span> Doximity does not publish averages for interventional cardiology, electrophysiology, critical care, hospital medicine, sleep medicine and several small fields. Those are drawn striped and marked “Est.” throughout. Interventional cardiology and electrophysiology scale the Doximity cardiology average by ratios from MedAxiom's 2025 cardiology survey as reported by Becker's ASC Review. The rest are pegged to the nearest published specialty or to salary-aggregator figures, with the basis stated on each path's card. Treat them as rough guides.</p>
+        <h2>The place and employer model</h2>
+        <p><span class="pill p-line">Modeled</span> Every figure marked “≈” is the product of three factors:</p>
+        <pre class="formula">pay ≈ specialty average × place factor × employer factor
 
 metro index     = metro average ÷ national average ($438,269)
 major city      = metro index × 0.97
@@ -331,35 +319,34 @@ suburbs         = metro index × 1.02
 rural           = (½ metro index + ½) × 1.06
 private         = 1.064   ($466,139 ÷ $438,269)
 public          = 0.711   ($311,502 ÷ $438,269)</pre>
-          <div class="scroll-x">
-            <table class="grid-table">
-              <thead><tr><th scope="col">Factor</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead>
-              <tbody>
-                <tr><td>Metro index</td><td class="typed">0.87 to 1.13</td><td>Published. Each metro's all-physician average divided by the national average.</td></tr>
-                <tr><td>Private practice</td><td class="typed">× 1.064</td><td>Published. Mean of single-specialty group, multi-specialty group and solo practice.</td></tr>
-                <tr><td>Public</td><td class="typed">× 0.711</td><td>Published. The government practice setting.</td></tr>
-                <tr><td>Major city (urban core)</td><td class="typed">× 0.97</td><td>Assumption. Dense, physician-rich cores pay slightly under their metro average.</td></tr>
-                <tr><td>Suburbs</td><td class="typed">× 1.02</td><td>Assumption. Community practices outside the core pay slightly over it.</td></tr>
-                <tr><td>Rural premium</td><td class="typed">× 1.06</td><td>Assumption. Recruiting pressure raises rural pay; no current survey gives a national percentage.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <h2>Limits you should know about</h2>
-          <ul>
-            <li>The city, suburb and rural split is an assumption. Published surveys agree on the direction (shortage areas pay more) but not on the size.</li>
-            <li>The model applies one employer ratio and one metro index to every path. Real markets differ: a procedural specialty may gain more from private practice than a cognitive one.</li>
-            <li>“Public” means government employers. Academic medical centers, many of which are private nonprofits, average $389,591 and are shown separately under Employers.</li>
-            <li>These are averages of total compensation. Individual offers vary with call burden, productivity bonuses, partnership track and years in practice.</li>
-            <li>Modeled figures are rounded to the nearest $1,000. This site is for orientation, and it is no substitute for a contract review or a paid benchmark survey such as MGMA or AMGA.</li>
-          </ul>
-          <h2>Sources</h2>
-          <ul>
-            <li><a href="https://www.doximity.com/reports/physician-compensation-report/2026" target="_blank" rel="noopener">Doximity, 2026 Physician Compensation Report</a> (specialty, metro and practice-setting averages).</li>
-            <li><a href="https://www.beckersasc.com/cardiology/cardiologist-compensation-hits-record-highs-10-numbers-to-know/" target="_blank" rel="noopener">Becker's ASC Review, summary of MedAxiom's 2026 cardiology compensation report</a> (cardiology subspecialty ratios).</li>
-            <li>Salary.com, Payscale and SalaryDr national pages for sleep medicine, hospice and palliative medicine, and sports medicine (aggregator figures used only for estimates).</li>
-            <li>Map geometry: U.S. Census Bureau cartographic boundaries via the us-atlas project.</li>
-          </ul>
+        <div class="scroll-x">
+          <table class="grid-table">
+            <thead><tr><th scope="col">Factor</th><th scope="col">Value</th><th scope="col">Basis</th></tr></thead>
+            <tbody>
+              <tr><td>Metro index</td><td class="num">0.87 to 1.13</td><td>Published. Each metro's all-physician average divided by the national average.</td></tr>
+              <tr><td>Private practice</td><td class="num">× 1.064</td><td>Published. Mean of single-specialty group, multi-specialty group and solo practice.</td></tr>
+              <tr><td>Public</td><td class="num">× 0.711</td><td>Published. The government practice setting.</td></tr>
+              <tr><td>Major city (urban core)</td><td class="num">× 0.97</td><td>Assumption. Dense, physician-rich cores pay slightly under their metro average.</td></tr>
+              <tr><td>Suburbs</td><td class="num">× 1.02</td><td>Assumption. Community practices outside the core pay slightly over it.</td></tr>
+              <tr><td>Rural premium</td><td class="num">× 1.06</td><td>Assumption. Recruiting pressure raises rural pay; no current survey gives a national percentage.</td></tr>
+            </tbody>
+          </table>
         </div>
+        <h2>Limits you should know about</h2>
+        <ul>
+          <li>The city, suburb and rural split is an assumption. Published surveys agree on the direction (shortage areas pay more) but not on the size.</li>
+          <li>The model applies one employer ratio and one metro index to every path. Real markets differ: a procedural specialty may gain more from private practice than a cognitive one.</li>
+          <li>“Public” means government employers. Academic medical centers, many of which are private nonprofits, average $389,591 and are shown separately under Employers.</li>
+          <li>These are averages of total compensation. Individual offers vary with call burden, productivity bonuses, partnership track and years in practice.</li>
+          <li>Modeled figures are rounded to the nearest $1,000. This site is for orientation, and it is no substitute for a contract review or a paid benchmark survey such as MGMA or AMGA.</li>
+        </ul>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://www.doximity.com/reports/physician-compensation-report/2026" target="_blank" rel="noopener">Doximity, 2026 Physician Compensation Report</a> (specialty, metro and practice-setting averages).</li>
+          <li><a href="https://www.beckersasc.com/cardiology/cardiologist-compensation-hits-record-highs-10-numbers-to-know/" target="_blank" rel="noopener">Becker's ASC Review, summary of MedAxiom's 2026 cardiology compensation report</a> (cardiology subspecialty ratios).</li>
+          <li>Salary.com, Payscale and SalaryDr national pages for sleep medicine, hospice and palliative medicine, and sports medicine (aggregator figures used only for estimates).</li>
+          <li>Map geometry: U.S. Census Bureau cartographic boundaries via the us-atlas project.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -368,12 +355,12 @@ public          = 0.711   ($311,502 ÷ $438,269)</pre>
 <footer class="site-footer">
   <div class="wrap footer-row">
     <div class="footer-brand">
-      <span class="display d-foot">Stethoscope Income</span>
+      <span class="footer-name">Stethoscope Income</span>
       <span>Pay data for orientation and one personal money log. Nothing here is financial advice.</span>
     </div>
     <div class="footer-notes">
-      <span>SURVEY FIGURES: Doximity 2026 Physician Compensation Report (2025 pay).</span>
-      <span>FIGURES MARKED ≈ OR HATCHED: modeled or estimated. <a href="#method">The method sheet</a> states every assumption.</span>
+      <span>Survey figures: Doximity 2026 Physician Compensation Report (2025 pay).</span>
+      <span>Figures marked ≈ or striped are modeled or estimated. <a href="#method">Method</a> states every assumption.</span>
     </div>
   </div>
 </footer>

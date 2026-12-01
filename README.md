@@ -13,55 +13,31 @@ There is no build step and no dependency.
 
 | Section | What it shows |
 |---|---|
-| Pay index | All 24 paths as color-coded strips drawn to scale, headline figures, a sample result sheet, top and bottom metros |
-| Explorer | Pick a specialty and metro; a lab-report style result sheet prices city / suburb / rural for private and public employers, with H and L flags and a reference range for every path |
+| Pay index | All 24 paths as bars drawn to scale, headline figures, a sample result sheet, top and bottom metros |
+| Explorer | Pick a specialty and metro; price cards for city / suburb / rural, private and public employers, plus the pay range of every path in that market |
 | Paths | A card per subspecialty: pay, modeled range, training length, what the field does |
 | Cities | Map and ranking of average physician pay in 60 metros |
 | Employers | All 11 practice settings, and private-vs-public pay per path |
-| Journal | A money log written as SOAP notes (Subjective, Objective, Assessment, Plan), with a flowsheet and trace of the logged figures and a share link per note |
+| Journal | A money log; each entry covers how it felt, the numbers, what they mean and what is next, with a chart of the logged figures and a share link per entry |
 | Method | What is published, what is modeled, formulas and sources |
 
 ## Design
 
-The site is styled as a medical chart room: a paper ground, black form rules, six flat filing-label
-colors (one per organ system), heavy condensed headlines (Archivo) and typed blue-ink values
-(Courier Prime). Hatched fills always mean "estimate". It is a single light theme by design.
+The site currently ships with four switchable looks so one can be chosen: Clean, Dark, Editorial and
+Bright. A floating switcher at the bottom of the page sets `data-look` on `<html>`; every colour, font
+and shape comes from the tokens at the top of `assets/css/styles.css`, followed by per-look overrides.
+Once a look is chosen, the switcher and the three unused look blocks can be removed.
 
-## Data: what is measured and what is modeled
-
-**Published survey figures** come from the
-[Doximity 2026 Physician Compensation Report](https://www.doximity.com/reports/physician-compensation-report/2026)
-(pay earned in 2025): national averages for 12 specialties, all-physician averages for 60 metros,
-and all-physician averages for 11 practice settings.
-
-**Estimates.** Twelve of the 24 paths have no published Doximity average (for example interventional
-cardiology, critical care, hospital medicine, sleep medicine). They are marked `Est.` on the site and
-the basis for each is stated in `assets/js/data.js`.
-
-**Modeled figures.** No public survey reports pay by subspecialty x metro x city/suburb/rural x employer.
-Every figure marked `≈` is:
-
-```
-pay ≈ specialty average × place factor × employer factor
-
-metro index = metro average ÷ national average ($438,269)
-major city  = metro index × 0.97        (assumption)
-suburbs     = metro index × 1.02        (assumption)
-rural       = (½ metro index + ½) × 1.06 (assumption)
-private     = 1.064  (mean of single-specialty, multi-specialty and solo practice ÷ national)
-public      = 0.711  (government setting ÷ national)
-```
-
-The city / suburb / rural factors are assumptions, not survey results. Use the site for orientation,
-not for contract negotiation.
+Motion (scroll reveals, growing bars, counting figures, the hero pulse line) is added only when the
+visitor has not asked for reduced motion.
 
 ## Adding a journal note
 
 Notes live in `assets/js/journal.js`, and the format is documented at the top of that file. Each note
-has `s` (Subjective), `numbers` (Objective), `a` (Assessment) and `p` (Plan), and gets a share link of
-the form `#entry-<id>`. `JOURNAL_META` in the same file fills in the chart label (name, goal, date
+has `felt`, `numbers`, `meaning` and `next` (how it felt, the numbers, what it means, what is next), and gets a share link of
+the form `#entry-<id>`. `JOURNAL_META` in the same file fills in the byline (name, goal, date
 opened). The file ships with no notes and a commented template; a note flagged `example: true`
-is stamped "Specimen" on the site.
+is marked "Sample" on the site.
 
 ## Running it locally
 
