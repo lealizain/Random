@@ -60,8 +60,8 @@ not for contract negotiation.
 Notes live in `assets/js/journal.js`, and the format is documented at the top of that file. Each note
 has `s` (Subjective), `numbers` (Objective), `a` (Assessment) and `p` (Plan), and gets a share link of
 the form `#entry-<id>`. `JOURNAL_META` in the same file fills in the chart label (name, goal, date
-opened). The three notes shipped in the file are specimens with made-up figures, flagged
-`example: true`; delete them when the first real note goes in.
+opened). The file ships with no notes and a commented template; a note flagged `example: true`
+is stamped "Specimen" on the site.
 
 ## Running it locally
 
