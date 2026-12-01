@@ -283,7 +283,7 @@
     priceGrid(grid, s, state.metro);
     $("#ex-note").textContent = (s.basis === "survey" ? "" : "The national figure is an estimate. " + s.note + " ")
       + "Figures marked ≈ are modeled: specialty average × place factor × employer factor, rounded to the nearest $1,000. Bars share one scale across every path and metro.";
-    $("#ex-ranges-eyebrow").textContent = "Pay ranges · " + where;
+    $("#ex-ranges-eyebrow").textContent = where;
     var host = clear($("#ex-ranges"));
     host.append(h("div", { class: "range-axis" }, h("span"), ticks(AX, 200), h("span", { text: "low to high" })));
     byPay.forEach(function (sp, i) {
