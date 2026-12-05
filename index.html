@@ -36,6 +36,7 @@
       <a href="#specialties" data-nav="specialties">Paths</a>
       <a href="#cities" data-nav="cities">Cities</a>
       <a href="#practice" data-nav="practice">Employers</a>
+      <a href="#fellowship" data-nav="fellowship">Fellowship match</a>
       <a href="#journal" data-nav="journal">Journal</a>
       <a href="#method" data-nav="method">Method</a>
     </nav>
@@ -54,6 +55,7 @@
           <p class="lede">Pay for 24 internal medicine career paths, priced across 60 U.S. metros, their suburbs and rural areas. Plus one running log of a money-making journey in medicine.</p>
           <div class="btn-row">
             <a class="btn btn-primary" href="#explorer">Open the pay explorer</a>
+            <a class="btn btn-ghost" href="#fellowship">2026 fellowship match</a>
             <a class="btn btn-ghost" href="#journal">Read the journal</a>
           </div>
         </div>
@@ -268,6 +270,144 @@
     </div>
   </section>
 
+  <!-- ================= Fellowship match ================= -->
+  <section class="view" data-view="fellowship" hidden>
+    <div class="wrap page-head">
+      <p class="eyebrow">NRMP Medicine and Pediatric Specialties Match · 2025 and 2026</p>
+      <h1 class="h-page">Internal medicine fellowship match results</h1>
+      <p class="lede">How hard each internal medicine fellowship was to match into, who filled the spots (MD, DO and IMG applicants), and what changed from last year's match to this year's.</p>
+    </div>
+    <div class="wrap">
+      <div class="panel controls fm-controls">
+        <div class="field">
+          <span class="field-label" id="fm-year-label">Match year</span>
+          <div class="chips" id="fm-years" role="group" aria-labelledby="fm-year-label"></div>
+        </div>
+        <p class="fm-when" id="fm-when" aria-live="polite"></p>
+      </div>
+      <div class="stats" id="fm-stats"></div>
+      <div class="panel fm-points reveal" id="fm-points"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" id="fm-rank-eyebrow">Applicants who ranked it first</p>
+          <h2 class="h-section">Hardest to easiest to match</h2>
+        </div>
+        <p>Each bar is the share of applicants who ranked the fellowship first and matched into it. Shorter bar means harder. The right column shows how many first-choice applicants there were for each spot.</p>
+      </div>
+      <div class="panel fm-rank reveal" id="fm-rank"></div>
+      <p class="fine">Interventional cardiology, electrophysiology, heart failure and adult congenital are taken after a cardiology fellowship, so their applicants are cardiology fellows, not residents.</p>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">All Medicine and Pediatric Specialties Match applicants</p>
+          <h2 class="h-section">Match rate by degree</h2>
+        </div>
+        <p>Share of each applicant group that matched anywhere in the match. The thin mark on each bar is the other year, so you can see which way it moved.</p>
+      </div>
+      <div class="panel fm-degree reveal" id="fm-degree"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">2025 match · latest year with a degree split</p>
+          <h2 class="h-section">DO and MD odds, fellowship by fellowship</h2>
+        </div>
+        <p>For each fellowship, the share of DO graduates and of MD graduates who ranked at least one of its programs and matched there. NRMP publishes the 2026 match version of this split in February 2027.</p>
+      </div>
+      <div class="legend">
+        <span><i class="dot fm-dot-do"></i>U.S. DO graduates</span>
+        <span><i class="dot fm-dot-md"></i>U.S. MD graduates</span>
+      </div>
+      <div class="panel dumbbells fm-db reveal" id="fm-db"></div>
+      <p class="fine">Source: NRMP Results and Data, Specialties Matching Service, 2026 Appointment Year, Tables 1A and 1B.</p>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" id="fm-stack-eyebrow">Filled positions</p>
+          <h2 class="h-section">Who filled the spots</h2>
+        </div>
+        <p>Bar length is the share of positions filled. The colors split the filled spots by applicant type. The right column is the DO share.</p>
+      </div>
+      <div class="legend" id="fm-stack-legend"></div>
+      <div class="panel fm-stack reveal" id="fm-stack"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Both years side by side</p>
+          <h2 class="h-section">Look up one fellowship</h2>
+        </div>
+        <p>Every number NRMP reports for the fellowship, for the 2025 and the 2026 match, with its pay from the pay index.</p>
+      </div>
+      <form class="panel controls" onsubmit="return false">
+        <div class="field"><label for="fm-spec">Fellowship</label><select id="fm-spec"></select></div>
+      </form>
+      <div id="fm-detail" aria-live="polite"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">2025 match → 2026 match</p>
+          <h2 class="h-section">What changed this year</h2>
+        </div>
+        <p>Positions offered, first-choice applicants, match rate and DO-filled spots, last year against this year.</p>
+      </div>
+      <div class="panel fm-yoy reveal scroll-x" id="fm-yoy"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" id="fm-scatter-eyebrow">Pay index × match rate</p>
+          <h2 class="h-section">Pay against difficulty</h2>
+        </div>
+        <p>Higher on the chart pays more. Further left was harder to match. Fellowships without a pay figure on this site are left off.</p>
+      </div>
+      <div class="panel fm-scatter reveal" id="fm-scatter"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" id="fm-table-eyebrow">Every number</p>
+          <h2 class="h-section">Full results table</h2>
+        </div>
+        <p>Select a column heading to sort. Scroll sideways on a phone.</p>
+      </div>
+      <div class="panel fm-table-wrap reveal scroll-x" id="fm-table"></div>
+    </div>
+
+    <div class="wrap section">
+      <div class="panel prose reveal">
+        <h2>How to read these numbers</h2>
+        <ul>
+          <li><b>Match rate</b> is matched ÷ applicants who ranked the fellowship first. It is the best single measure of how hard a fellowship is to get.</li>
+          <li><b>Fill rate</b> is filled positions ÷ positions offered. A fellowship can fill 100% and still turn away hundreds of people, so a full fellowship is not the same as an easy one.</li>
+          <li><b>Per spot</b> is first-choice applicants ÷ positions. Above 1.0 means more people wanted it first than there were spots.</li>
+          <li><b>DO and MD odds</b> come from a different NRMP table. They count everyone who ranked at least one program in the fellowship, not only those who ranked it first, so they run a little different from the match rate.</li>
+          <li><b>U.S. IMG</b> means U.S. citizens who graduated from an international medical school. <b>Non-U.S. IMG</b> means international graduates who are not U.S. citizens.</li>
+          <li>The “2026 match” ran in late 2026 for fellowships that start in July 2027. The “2025 match” ran in late 2025 for fellowships that start in July 2026.</li>
+        </ul>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://www.nrmp.org/match-data/2026/12/2026-medicine-and-pediatric-specialties-match-results/" target="_blank" rel="noopener">NRMP, 2026 Medicine and Pediatric Specialties Match Results</a> (Match Results Statistics report, Match Day Dec 2, 2026).</li>
+          <li><a href="https://www.nrmp.org/match-data/2025/12/2025-medicine-and-pediatric-specialties-match-results/" target="_blank" rel="noopener">NRMP, 2025 Medicine and Pediatric Specialties Match Results</a> (Match Results Statistics report, Match Day Dec 3, 2025).</li>
+          <li><a href="https://www.nrmp.org/wp-content/uploads/2026/02/SMS_Results_and_Data_Report2026.pdf" target="_blank" rel="noopener">NRMP, Results and Data: Specialties Matching Service, 2026 Appointment Year</a> (Tables 1A and 1B, MD and DO results by fellowship).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= Journal ================= -->
   <section class="view" data-view="journal" hidden>
     <div class="wrap page-head">
@@ -346,6 +486,7 @@ public          = 0.711   ($311,502 ÷ $438,269)</pre>
           <li><a href="https://www.beckersasc.com/cardiology/cardiologist-compensation-hits-record-highs-10-numbers-to-know/" target="_blank" rel="noopener">Becker's ASC Review, summary of MedAxiom's 2026 cardiology compensation report</a> (cardiology subspecialty ratios).</li>
           <li>Salary.com, Payscale and SalaryDr national pages for sleep medicine, hospice and palliative medicine, and sports medicine (aggregator figures used only for estimates).</li>
           <li>Map geometry: U.S. Census Bureau cartographic boundaries via the us-atlas project.</li>
+          <li>Fellowship match figures: NRMP Match Results Statistics for the 2025 and 2026 Medicine and Pediatric Specialties Matches, and NRMP Results and Data: Specialties Matching Service, 2026 Appointment Year. See <a href="#fellowship">Fellowship match</a>.</li>
         </ul>
       </div>
     </div>
@@ -359,7 +500,7 @@ public          = 0.711   ($311,502 ÷ $438,269)</pre>
       <span>Pay data for orientation and one personal money log. Nothing here is financial advice.</span>
     </div>
     <div class="footer-notes">
-      <span>Survey figures: Doximity 2026 Physician Compensation Report (2025 pay).</span>
+      <span>Survey figures: Doximity 2026 Physician Compensation Report (2025 pay). Fellowship match figures: NRMP.</span>
       <span>Figures marked ≈ or striped are modeled or estimated. <a href="#method">Method</a> states every assumption.</span>
     </div>
   </div>
@@ -368,6 +509,7 @@ public          = 0.711   ($311,502 ÷ $438,269)</pre>
 <script src="assets/js/geo.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/journal.js"></script>
+<script src="assets/js/fellowship.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

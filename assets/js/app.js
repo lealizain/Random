@@ -508,6 +508,316 @@
     renderTrend();
   }
 
+  /* ---------- fellowship match ---------- */
+  var F = window.FELLOWSHIP || null;
+  var FM = { year: "2026", sort: "rate", dir: 1, spec: "cards" };
+  var FTYPES = [
+    { id: "md", name: "U.S. MD", long: "U.S. MD graduates" },
+    { id: "do", name: "U.S. DO", long: "U.S. DO graduates" },
+    { id: "usimg", name: "U.S. IMG", long: "U.S. citizen IMGs" },
+    { id: "img", name: "Non-U.S. IMG", long: "Non-U.S. citizen IMGs" }
+  ];
+  function tvar(id) { return "var(--t-" + id + ")"; }
+  function fmOther(yr) { return yr === "2026" ? "2025" : "2026"; }
+  function fmStats(s, yr) {
+    var a = s.y[yr];
+    return { programs: a[0], positions: a[1], filled: a[2], pref: a[3], here: a[4], elsewhere: a[5], none: a[6],
+      md: a[7], do: a[8], usimg: a[9], img: a[10], can: a[11],
+      rate: a[3] ? a[4] / a[3] : 0, fill: a[1] ? a[2] / a[1] : 0, per: a[1] ? a[3] / a[1] : 0, doShare: a[2] ? a[8] / a[2] : 0 };
+  }
+  function fmDeg(s) {
+    var d = s.deg;
+    if (!d) return null;
+    return { all: d[0], mdN: d[1], mdM: d[2], doN: d[3], doM: d[4], md: d[1] ? d[2] / d[1] : 0, do: d[3] ? d[4] / d[3] : 0 };
+  }
+  function fmSpec(id) { return F.specialties.filter(function (s) { return s.id === id; })[0]; }
+  function p1(x) { return (x * 100).toFixed(1) + "%"; }
+  function n0(x) { return Math.round(x).toLocaleString("en-US"); }
+  function fmDelta(now, before, kind) {
+    var d = now - before, txt;
+    if (kind === "pts") { d = Math.round(d * 1000) / 1000; txt = Math.abs(d * 100).toFixed(1) + " pts"; }
+    else if (kind === "x") { d = Math.round(d * 100) / 100; txt = Math.abs(d).toFixed(2); }
+    else txt = n0(Math.abs(d));
+    return h("span", { class: "fm-d " + (d > 0 ? "up" : d < 0 ? "down" : "flat"), text: d === 0 ? "no change" : (d > 0 ? "+" : "−") + txt });
+  }
+  function joinAnd(parts) { return parts.length < 2 ? parts.join("") : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1]; }
+  function fmRows(yr) { return F.specialties.map(function (s) { return { s: s, r: fmStats(s, yr) }; }); }
+
+  function renderFmYears() {
+    var host = clear($("#fm-years"));
+    ["2026", "2025"].forEach(function (yr) {
+      var Y = F.years[yr];
+      host.append(h("button", { class: "chip", type: "button", "aria-pressed": String(FM.year === yr),
+        onclick: function () { if (FM.year === yr) return; FM.year = yr; renderFmYearViews(); observe(); } },
+        h("b", { text: Y.label }), h("span", { class: "fm-chip-sub", text: "starts " + Y.starts })));
+    });
+    $("#fm-when").textContent = "Match Day " + F.years[FM.year].matchDay + ". Fellowships start " + F.years[FM.year].starts + ".";
+  }
+
+  function renderFmStats() {
+    var yr = FM.year, oy = fmOther(yr), im = F.allIM[yr], imo = F.allIM[oy], O = F.overall[yr];
+    var doR = O.types.do[1] / O.types.do[0], mdR = O.types.md[1] / O.types.md[0], diff = im[1] - imo[1];
+    clear($("#fm-stats")).append(
+      stat({ label: "IM fellowship positions offered", count: im[1], final: n0(im[1]), sub: n0(im[0]) + " programs · " + (diff >= 0 ? "+" : "−") + n0(Math.abs(diff)) + " vs the " + oy + " match" }),
+      stat({ label: "IM positions filled", count: +(im[2] / im[1] * 100).toFixed(1), dec: 1, suf: "%", final: p1(im[2] / im[1]), sub: n0(im[1] - im[2]) + " spots went unfilled" }),
+      stat({ label: "DO applicants who matched", count: +(doR * 100).toFixed(1), dec: 1, suf: "%", final: p1(doR), sub: "MD graduates: " + p1(mdR) + " · whole match" }),
+      stat({ label: "IM spots filled by DOs", count: im[4], final: n0(im[4]), sub: p1(im[4] / im[2]) + " of filled spots · " + n0(imo[4]) + " in the " + oy + " match" }));
+  }
+
+  function renderFmPoints() {
+    var yr = FM.year, list = fmRows(yr), O = F.overall;
+    var big = list.filter(function (x) { return x.r.pref >= 100 && !x.s.after; }).sort(function (a, b) { return a.r.rate - b.r.rate; });
+    var hard = big.slice(0, 3);
+    var miss = Math.round(hard.reduce(function (a, x) { return a + (1 - x.r.rate); }, 0) / hard.length * 10);
+    var spare = list.filter(function (x) { return x.r.positions > x.r.pref && !x.s.after; })
+      .sort(function (a, b) { return (b.r.positions - b.r.pref) - (a.r.positions - a.r.pref); }).slice(0, 4);
+    function rt(t, k) { return O[k].types[t][1] / O[k].types[t][0]; }
+    var moves = F.specialties.map(function (s) { var a = fmStats(s, "2025").do, b = fmStats(s, "2026").do; return { s: s, a: a, b: b, d: b - a }; })
+      .sort(function (x, y) { return y.d - x.d; });
+    var ups = moves.filter(function (m) { return m.d > 0; }).slice(0, 2), down = moves[moves.length - 1];
+    var degs = F.specialties.filter(function (s) { var d = fmDeg(s); return d && d.doN >= 30 && !s.after; })
+      .map(function (s) { var d = fmDeg(s); return { s: s, d: d, gap: d.md - d.do }; }).sort(function (a, b) { return b.gap - a.gap; });
+    var close = degs.slice().sort(function (a, b) { return Math.abs(a.gap) - Math.abs(b.gap); }).slice(0, 3);
+    var pts = [
+      ["Hardest to match: ", joinAnd(hard.map(function (x) { return x.s.short + " (" + p1(x.r.rate) + ")"; })) + ". About " + miss + " in 10 applicants who ranked them first did not get them."],
+      ["More spots than first-choice applicants: ", spare.length ? joinAnd(spare.map(function (x) { return x.s.short + " (" + n0(x.r.positions) + " spots, " + n0(x.r.pref) + " applicants)"; })) + ". Many of these still went unfilled." : "none this year."],
+      ["DO match rate, whole match: ", p1(rt("do", yr)) + " for DO graduates against " + p1(rt("md", yr)) + " for MD graduates. In the " + fmOther(yr) + " match it was " + p1(rt("do", fmOther(yr))) + " against " + p1(rt("md", fmOther(yr))) + "."],
+      ["DO-filled spots, 2025 to 2026 match: ", "the biggest rises were " + joinAnd(ups.map(function (m) { return m.s.short + " (" + m.a + " to " + m.b + ")"; })) + (down && down.d < 0 ? ", and the biggest drop was " + down.s.short + " (" + down.a + " to " + down.b + ")." : ".")],
+      ["DO vs MD odds, 2025 match: ", "the gap was widest in " + joinAnd(degs.slice(0, 3).map(function (x) { return x.s.short + " (DO " + p1(x.d.do) + ", MD " + p1(x.d.md) + ")"; })) + ". It was smallest in " + joinAnd(close.map(function (x) { return x.s.short; })) + "."]
+    ];
+    var host = clear($("#fm-points"));
+    host.append(h("h3", { text: "What stands out in the " + F.years[yr].label }),
+      h("ol", null, pts.map(function (p, i) { return h("li", { style: { "--i": i } }, h("b", { text: p[0] }), p[1]); })));
+  }
+
+  function fmHead(cols) {
+    return h("div", { class: "fm-bar fm-bar-head", "aria-hidden": "true" }, cols.map(function (c) { return h("span", { text: c }); }));
+  }
+
+  function renderFmRank() {
+    var yr = FM.year, host = clear($("#fm-rank"));
+    $("#fm-rank-eyebrow").textContent = F.years[yr].label + " · applicants who ranked it first";
+    host.append(fmHead(["Fellowship", "Share who matched", "Rate", "Per spot"]));
+    fmRows(yr).sort(function (a, b) { return a.r.rate - b.r.rate; }).forEach(function (x, i) {
+      var s = x.s, r = x.r;
+      host.append(h("button", { class: "fm-bar", type: "button", style: { "--g": gvar(s.group), "--i": i },
+        tip: { t: s.name + " · " + F.years[yr].label, v: p1(r.rate) + " matched", s: n0(r.here) + " of " + n0(r.pref) + " first-choice applicants · " + n0(r.none) + " matched nowhere · " + n0(r.positions) + " positions" },
+        onclick: function () { fmShow(s.id); } },
+        h("span", { class: "bar-label" }, h("i", { class: "g-dot" }), h("span", { text: s.name }),
+          s.after ? h("span", { class: "tag", text: "After cards" }) : r.pref < 40 ? h("span", { class: "tag", text: "Small" }) : null),
+        h("span", { class: "bar-track" }, h("span", { class: "bar-fill fill", style: { "--w": w(r.rate) } })),
+        h("span", { class: "bar-val num", text: p1(r.rate) }),
+        h("span", { class: "fm-per num" }, r.per.toFixed(2), h("span", { class: "fm-unit", text: " per spot" }))));
+    });
+  }
+
+  function renderFmDegree() {
+    var yr = FM.year, oy = fmOther(yr), host = clear($("#fm-degree")), O = F.overall;
+    host.append(fmHead(["Applicant type", "Matched anywhere", "Rate", "2025 → 2026"]));
+    FTYPES.forEach(function (t, i) {
+      var a = O[yr].types[t.id], b = O[oy].types[t.id], r = a[1] / a[0], ro = b[1] / b[0];
+      var r25 = O["2025"].types[t.id][1] / O["2025"].types[t.id][0], r26 = O["2026"].types[t.id][1] / O["2026"].types[t.id][0];
+      host.append(h("div", { class: "fm-bar", tabindex: "0", style: { "--g": tvar(t.id), "--i": i },
+        tip: { t: t.long + " · " + F.years[yr].label, v: p1(r) + " matched", s: n0(a[1]) + " of " + n0(a[0]) + " applicants · " + F.years[oy].label + ": " + p1(ro) } },
+        h("span", { class: "bar-label" }, h("i", { class: "g-dot" }), h("span", { text: t.long })),
+        h("span", { class: "bar-track fm-track" }, h("span", { class: "bar-fill fill", style: { "--w": w(r) } }), h("span", { class: "fm-ghost", style: { left: w(ro) } })),
+        h("span", { class: "bar-val num", text: p1(r) }),
+        fmDelta(r26, r25, "pts")));
+    });
+    host.append(h("p", { class: "fine fm-under", text: "Whole Medicine and Pediatric Specialties Match, " + F.years[yr].label + ": " + n0(O[yr].matched) + " of " + n0(O[yr].certified) + " applicants matched (" + p1(O[yr].matched / O[yr].certified) + "), filling " + p1(O[yr].filled / O[yr].positions) + " of " + n0(O[yr].positions) + " positions." }));
+  }
+
+  function renderFmDb() {
+    var host = clear($("#fm-db"));
+    F.specialties.filter(function (s) { return s.deg; }).map(function (s) { return { s: s, d: fmDeg(s) }; })
+      .sort(function (a, b) { return (b.d.md - b.d.do) - (a.d.md - a.d.do); })
+      .forEach(function (x, i) {
+        var d = x.d, s = x.s, lo = Math.min(d.md, d.do), hi = Math.max(d.md, d.do), gap = d.md - d.do;
+        host.append(h("div", { class: "db-row", tabindex: "0", style: { "--i": i },
+          tip: { t: s.name + " · 2025 match", v: "DO " + p1(d.do) + " · MD " + p1(d.md), s: n0(d.doM) + " of " + n0(d.doN) + " DOs and " + n0(d.mdM) + " of " + n0(d.mdN) + " MDs who ranked it matched there" + (s.degNote ? ". " + s.degNote : "") } },
+          h("span", { class: "db-name" }, h("span", { text: s.name }), d.doN < 20 ? h("span", { class: "tag", text: "Few DOs" }) : null),
+          h("span", { class: "db-track" },
+            h("span", { class: "db-link", style: { left: w(lo), width: w(hi - lo) } }),
+            h("span", { class: "db-dot fm-do", style: { left: w(d.do) } }),
+            h("span", { class: "db-dot fm-md", style: { left: w(d.md) } })),
+          h("span", { class: "db-vals num" }, h("span", { class: "fm-gap " + (gap > 0.0005 ? "neg" : "pos"), text: "DO " + (gap > 0.0005 ? "−" : "+") + Math.abs(gap * 100).toFixed(1) + " pts" }))));
+      });
+    var ax = h("div", { class: "ticks" });
+    [0, 25, 50, 75, 100].forEach(function (k) { ax.append(h("span", { style: { left: k + "%" }, text: k + "%" })); });
+    host.append(h("div", { class: "db-axis" }, h("span"), ax, h("span")));
+  }
+
+  function renderFmStack() {
+    var yr = FM.year, host = clear($("#fm-stack"));
+    $("#fm-stack-eyebrow").textContent = F.years[yr].label + " · filled positions by applicant type";
+    var lg = clear($("#fm-stack-legend"));
+    FTYPES.forEach(function (t) { lg.append(h("span", null, h("i", { class: "sw", style: { background: tvar(t.id) } }), t.long)); });
+    lg.append(h("span", null, h("i", { class: "sw fm-sw-open" }), "Unfilled"));
+    host.append(fmHead(["Fellowship", "Positions, by who filled them", "Filled", "DO share"]));
+    fmRows(yr).sort(function (a, b) { return b.r.positions - a.r.positions; }).forEach(function (x, i) {
+      var s = x.s, r = x.r;
+      var segs = FTYPES.map(function (t) { return h("i", { class: "fm-seg", style: { flexGrow: String(r[t.id]), background: tvar(t.id) } }); });
+      if (r.can) segs.push(h("i", { class: "fm-seg", style: { flexGrow: String(r.can), background: "var(--muted)" } }));
+      host.append(h("div", { class: "fm-bar fm-stackrow", tabindex: "0", style: { "--i": i, "--g": "var(--neutral)" },
+        tip: { t: s.name + " · " + n0(r.filled) + " of " + n0(r.positions) + " positions filled", v: "DO " + n0(r.do) + " (" + p1(r.doShare) + ")", s: "MD " + n0(r.md) + " · U.S. IMG " + n0(r.usimg) + " · non-U.S. IMG " + n0(r.img) + (r.can ? " · Canadian " + r.can : "") } },
+        h("span", { class: "bar-label" }, h("span", { text: s.name })),
+        h("span", { class: "bar-track fm-stacktrack" }, h("span", { class: "fill fm-stackfill", style: { "--w": w(r.fill) } }, segs)),
+        h("span", { class: "bar-val num", text: p1(r.fill) }),
+        h("span", { class: "fm-per num" }, p1(r.doShare), h("span", { class: "fm-unit", text: " DO" }))));
+    });
+  }
+
+  function fmMini(label, frac, val, i) {
+    return h("div", { class: "fm-mini" }, h("span", { class: "fm-mini-l", text: label }),
+      h("span", { class: "bar-track" }, h("span", { class: "bar-fill fill", style: { "--w": w(frac), "--i": i } })),
+      h("span", { class: "num", text: val }));
+  }
+  function fmShow(id) {
+    FM.spec = id; var sel = $("#fm-spec"); sel.value = id; renderFmDetail(); observe();
+    var host = $("#fm-detail");
+    if (host.scrollIntoView) host.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+  function fillFmSelect() {
+    var sel = clear($("#fm-spec"));
+    F.specialties.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (s) { sel.append(h("option", { value: s.id, text: s.name })); });
+    sel.value = FM.spec;
+    sel.addEventListener("change", function () { FM.spec = sel.value; renderFmDetail(); observe(); });
+  }
+  function renderFmDetail() {
+    var s = fmSpec(FM.spec), a = fmStats(s, "2025"), b = fmStats(s, "2026"), d = fmDeg(s), pay = s.pay && specById[s.pay];
+    var host = clear($("#fm-detail"));
+    var maxPer = Math.max(2, a.per, b.per);
+    var kpis = [
+      h("div", { class: "fm-kpi" }, h("h4", { text: "Match rate, ranked it first" }), fmMini("2025 match", a.rate, p1(a.rate), 0), fmMini("2026 match", b.rate, p1(b.rate), 1)),
+      h("div", { class: "fm-kpi" }, h("h4", { text: "First-choice applicants per spot" }), fmMini("2025 match", a.per / maxPer, a.per.toFixed(2), 2), fmMini("2026 match", b.per / maxPer, b.per.toFixed(2), 3)),
+      h("div", { class: "fm-kpi" }, h("h4", { text: "Positions filled" }), fmMini("2025 match", a.fill, p1(a.fill), 4), fmMini("2026 match", b.fill, p1(b.fill), 5))
+    ];
+    if (d) kpis.push(h("div", { class: "fm-kpi fm-kpi-deg" }, h("h4", { text: "DO vs MD odds, 2025 match" }),
+      h("div", { class: "fm-mini t-do" }, h("span", { class: "fm-mini-l", text: "DO grads" }), h("span", { class: "bar-track" }, h("span", { class: "bar-fill fill", style: { "--w": w(d.do), "--i": 6 } })), h("span", { class: "num", text: p1(d.do) })),
+      h("div", { class: "fm-mini t-md" }, h("span", { class: "fm-mini-l", text: "MD grads" }), h("span", { class: "bar-track" }, h("span", { class: "bar-fill fill", style: { "--w": w(d.md), "--i": 7 } })), h("span", { class: "num", text: p1(d.md) })),
+      h("p", { class: "fm-kpi-note", text: n0(d.doM) + " of " + n0(d.doN) + " DOs and " + n0(d.mdM) + " of " + n0(d.mdN) + " MDs who ranked it matched." + (s.degNote ? " " + s.degNote : "") })));
+    var rows = [
+      ["Programs", a.programs, b.programs, "n"], ["Positions offered", a.positions, b.positions, "n"], ["Positions filled", a.filled, b.filled, "n"],
+      ["Fill rate", a.fill, b.fill, "pts"], ["Ranked it first", a.pref, b.pref, "n"], ["First-choice applicants per spot", a.per, b.per, "x"],
+      ["Matched, of those who ranked it first", a.here, b.here, "n"], ["Match rate, ranked it first", a.rate, b.rate, "pts"],
+      ["Matched to a different fellowship", a.elsewhere, b.elsewhere, "n"], ["Did not match anywhere", a.none, b.none, "n"],
+      ["Spots filled by U.S. MDs", a.md, b.md, "n"], ["Spots filled by U.S. DOs", a.do, b.do, "n"], ["DO share of filled spots", a.doShare, b.doShare, "pts"],
+      ["Spots filled by U.S. IMGs", a.usimg, b.usimg, "n"], ["Spots filled by non-U.S. IMGs", a.img, b.img, "n"]
+    ];
+    function fmt(v, k) { return k === "pts" ? p1(v) : k === "x" ? v.toFixed(2) : n0(v); }
+    var tb = h("tbody");
+    rows.forEach(function (r, i) { tb.append(h("tr", { style: { "--i": i } }, h("th", { scope: "row", text: r[0] }), h("td", { class: "num", text: fmt(r[1], r[3]) }), h("td", { class: "num", text: fmt(r[2], r[3]) }), h("td", { class: "num" }, fmDelta(r[2], r[1], r[3])))); });
+    host.append(h("div", { class: "panel fm-card by-kind reveal", style: { "--g": gvar(s.group) } },
+      h("div", { class: "fm-card-head" },
+        h("div", null, h("h3", null, h("i", { class: "g-dot" }), s.name),
+          h("p", { text: (s.note ? s.note + " " : "") + s.years + (s.years === 1 ? " year" : " years") + " of fellowship." })),
+        pay ? h("div", { class: "fm-pay" }, h("span", { text: "Average pay on this site" }), h("b", { class: "num", text: usd(pay.pay) }),
+          h("button", { class: "link-btn", type: "button", text: "Price it →", onclick: function () { openSpec(pay.id); } })) : null),
+      h("div", { class: "fm-kpis" }, kpis),
+      h("div", { class: "scroll-x" }, h("table", { class: "grid-table fm-dtable" },
+        h("thead", null, h("tr", null, h("th", { scope: "col", text: "Measure" }), h("th", { scope: "col", text: "2025 match" }), h("th", { scope: "col", text: "2026 match" }), h("th", { scope: "col", text: "Change" }))), tb))));
+  }
+
+  function renderFmYoy() {
+    var host = clear($("#fm-yoy"));
+    var tb = h("tbody");
+    F.specialties.slice().sort(function (x, y) { return fmStats(y, "2026").positions - fmStats(x, "2026").positions; }).forEach(function (s, i) {
+      var a = fmStats(s, "2025"), b = fmStats(s, "2026");
+      function cell(x, y, kind) { return h("td", { class: "num" }, h("span", { class: "fm-ft", text: (kind === "pts" ? p1(x) : n0(x)) + " → " + (kind === "pts" ? p1(y) : n0(y)) }), fmDelta(y, x, kind)); }
+      tb.append(h("tr", { style: { "--i": i, "--g": gvar(s.group) } },
+        h("th", { scope: "row" }, h("i", { class: "g-dot" }), " ", s.name),
+        cell(a.positions, b.positions, "n"), cell(a.pref, b.pref, "n"), cell(a.rate, b.rate, "pts"), cell(a.do, b.do, "n")));
+    });
+    host.append(h("table", { class: "grid-table fm-yoytable" },
+      h("thead", null, h("tr", null, ["Fellowship", "Positions", "Ranked it first", "Match rate", "DO-filled spots"].map(function (c) { return h("th", { scope: "col", text: c }); }))), tb));
+  }
+
+  function renderFmScatter() {
+    var yr = FM.year, host = clear($("#fm-scatter"));
+    $("#fm-scatter-eyebrow").textContent = "Pay index × match rate · " + F.years[yr].label;
+    var cw = host.clientWidth || 0, narrow = cw > 0 && cw < 620;
+    var W = narrow ? Math.max(320, cw - 24) : 760, H = narrow ? 460 : 440, L = narrow ? 52 : 70, R = narrow ? 14 : 24, T = 18, B = 50, X0 = 0.55, X1 = 1, Y0 = 250000, Y1 = 700000;
+    var sx = function (v) { return L + (Math.max(X0, Math.min(X1, v)) - X0) / (X1 - X0) * (W - L - R); };
+    var sy = function (v) { return T + (1 - (v - Y0) / (Y1 - Y0)) * (H - T - B); };
+    var svg = h("svg", { class: "fm-sc", viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Average pay against match rate for each fellowship" });
+    [0.6, 0.7, 0.8, 0.9, 1].forEach(function (v) {
+      svg.append(h("line", { class: "gl", x1: sx(v), x2: sx(v), y1: T, y2: H - B }), h("text", { class: "ax", x: sx(v), y: H - B + 20, "text-anchor": "middle" }, Math.round(v * 100) + "%"));
+    });
+    [300000, 400000, 500000, 600000, 700000].forEach(function (v) {
+      svg.append(h("line", { class: "gl", x1: L, x2: W - R, y1: sy(v), y2: sy(v) }), h("text", { class: "ax", x: L - 10, y: sy(v) + 4, "text-anchor": "end" }, "$" + v / 1000 + "K"));
+    });
+    svg.append(h("text", { class: "ax ax-t", x: (L + W - R) / 2, y: H - 8, "text-anchor": "middle" }, narrow ? "Match rate  →  easier" : "Match rate, ranked it first  →  easier"),
+      narrow ? null : h("text", { class: "ax ax-t", x: 16, y: (T + H - B) / 2, "text-anchor": "middle", transform: "rotate(-90 16 " + (T + H - B) / 2 + ")" }, "Average annual pay"));
+    var pts = F.specialties.filter(function (s) { return s.pay && specById[s.pay] && s.id !== "pulm"; }).map(function (s) {
+      var r = fmStats(s, yr), p = specById[s.pay].pay; return { s: s, r: r, p: p, x: sx(r.rate), y: sy(p) };
+    }).sort(function (a, b) { return a.y - b.y; });
+    var boxes = [];
+    function hit(b) { return boxes.some(function (o) { return b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y; }) || b.x < L || b.x + b.w > W - 2; }
+    pts.forEach(function (pt) { boxes.push({ x: pt.x - 8, y: pt.y - 8, w: 16, h: 16 }); });
+    pts.forEach(function (pt, i) {
+      var label = pt.s.short, tw = label.length * 6.9 + 4, th = 14, pick = null;
+      [[12, 4], [-12 - tw, 4], [12, -10], [12, 18], [-12 - tw, -10], [-12 - tw, 18], [-tw / 2, -14], [-tw / 2, 26]].some(function (o) {
+        var b = { x: pt.x + o[0], y: pt.y + o[1] - th + 3, w: tw, h: th };
+        if (!hit(b)) { pick = o; boxes.push(b); return true; }
+        return false;
+      });
+      if (!pick) pick = [12, 4];
+      svg.append(h("g", { class: "pt", tabindex: "0", style: { "--g": gvar(pt.s.group), "--i": i },
+        tip: { t: pt.s.name, v: p1(pt.r.rate) + " matched · " + usd(pt.p), s: (specById[pt.s.pay].basis === "survey" ? "Published pay average" : "Pay is an estimate") + " · " + F.years[yr].label } },
+        h("circle", { cx: pt.x, cy: pt.y, r: 7.5 }),
+        h("text", { class: "lab", x: pt.x + pick[0], y: pt.y + pick[1] }, label)));
+    });
+    host.append(svg);
+  }
+
+  var FCOLS = [
+    { k: "name", t: "Fellowship" }, { k: "programs", t: "Programs" }, { k: "positions", t: "Positions" }, { k: "filled", t: "Filled" },
+    { k: "fill", t: "Fill rate", f: "p" }, { k: "pref", t: "Ranked it first" }, { k: "per", t: "Per spot", f: "x" }, { k: "here", t: "Matched" },
+    { k: "rate", t: "Match rate", f: "p" }, { k: "none", t: "Matched nowhere" }, { k: "md", t: "U.S. MD" }, { k: "do", t: "U.S. DO" },
+    { k: "doShare", t: "DO share", f: "p" }, { k: "usimg", t: "U.S. IMG" }, { k: "img", t: "Non-U.S. IMG" }
+  ];
+  function renderFmTable() {
+    var yr = FM.year, host = clear($("#fm-table"));
+    $("#fm-table-eyebrow").textContent = "Every number · " + F.years[yr].label;
+    var col = FCOLS.filter(function (c) { return c.k === FM.sort; })[0] || FCOLS[8];
+    var rows = fmRows(yr).sort(function (a, b) {
+      var va = col.k === "name" ? a.s.name : a.r[col.k], vb = col.k === "name" ? b.s.name : b.r[col.k];
+      return (va < vb ? -1 : va > vb ? 1 : 0) * FM.dir;
+    });
+    var head = h("tr");
+    FCOLS.forEach(function (c) {
+      var on = c.k === FM.sort;
+      head.append(h("th", { scope: "col", "aria-sort": on ? (FM.dir > 0 ? "ascending" : "descending") : null },
+        h("button", { class: "fm-sort" + (on ? " on" : ""), type: "button",
+          onclick: function () { if (FM.sort === c.k) FM.dir = -FM.dir; else { FM.sort = c.k; FM.dir = c.k === "name" || c.k === "rate" ? 1 : -1; } renderFmTable(); } },
+          c.t, h("span", { class: "fm-arrow", "aria-hidden": "true", text: on ? (FM.dir > 0 ? "▲" : "▼") : "↕" }))));
+    });
+    var tb = h("tbody");
+    rows.forEach(function (x, i) {
+      var tr = h("tr", { style: { "--i": i, "--g": gvar(x.s.group) } });
+      FCOLS.forEach(function (c) {
+        if (c.k === "name") tr.append(h("th", { scope: "row" }, h("i", { class: "g-dot" }), " ", x.s.name));
+        else { var v = x.r[c.k]; tr.append(h("td", { class: "num", text: c.f === "p" ? p1(v) : c.f === "x" ? v.toFixed(2) : n0(v) })); }
+      });
+      tb.append(tr);
+    });
+    var im = F.allIM[yr];
+    var foot = h("tr", null, h("th", { scope: "row", text: "All internal medicine" }), h("td", { class: "num", text: n0(im[0]) }), h("td", { class: "num", text: n0(im[1]) }),
+      h("td", { class: "num", text: n0(im[2]) }), h("td", { class: "num", text: p1(im[2] / im[1]) }), h("td", { class: "num", text: "·" }), h("td", { class: "num", text: "·" }),
+      h("td", { class: "num", text: "·" }), h("td", { class: "num", text: "·" }), h("td", { class: "num", text: "·" }), h("td", { class: "num", text: n0(im[3]) }),
+      h("td", { class: "num", text: n0(im[4]) }), h("td", { class: "num", text: p1(im[4] / im[2]) }), h("td", { class: "num", text: n0(im[5]) }), h("td", { class: "num", text: n0(im[6]) }));
+    host.append(h("table", { class: "grid-table fm-table" }, h("thead", null, head), tb, h("tfoot", null, foot)),
+      h("p", { class: "fine fm-under", text: "All internal medicine counts NRMP's internal medicine subspecialties only, so it leaves out the multidisciplinary fellowships in this table (allergy and immunology, palliative, sleep and addiction)." }));
+  }
+
+  function renderFmYearViews() {
+    renderFmYears(); renderFmStats(); renderFmPoints(); renderFmRank(); renderFmDegree(); renderFmStack(); renderFmScatter(); renderFmTable();
+  }
+  function renderFellowship() {
+    if (!F) return;
+    fillFmSelect(); renderFmYearViews(); renderFmDb(); renderFmDetail(); renderFmYoy();
+  }
+
   /* ---------- looks ---------- */
   function setLook(name, persist) {
     if (LOOKS.indexOf(name) < 0) name = "clean";
@@ -519,7 +829,7 @@
   document.querySelectorAll("[data-look-btn]").forEach(function (b) { b.addEventListener("click", function () { setLook(b.dataset.lookBtn, true); }); });
 
   /* ---------- routing ---------- */
-  var VIEWS = ["overview", "explorer", "specialties", "cities", "practice", "journal", "method"];
+  var VIEWS = ["overview", "explorer", "specialties", "cities", "practice", "fellowship", "journal", "method"];
   var lastView = null;
   function route() {
     var v = (location.hash || "").replace("#", "");
@@ -534,6 +844,7 @@
     });
     if (lastView && lastView !== v) window.scrollTo(0, 0);
     lastView = v; hideTip();
+    if (v === "fellowship" && F) renderFmScatter();
     if (v === "journal") {
       renderTrend();
       var card = targetEntry && document.getElementById("entry-card-" + targetEntry);
@@ -543,10 +854,10 @@
   }
 
   fillSelects(); syncSelects();
-  renderOverview(); renderSpecialties(); renderExplorer(); renderPractice(); renderJournal();
+  renderOverview(); renderSpecialties(); renderExplorer(); renderPractice(); renderFellowship(); renderJournal();
   setLook(store("stethoscope-look") || "clean", false);
   route();
   window.addEventListener("hashchange", route);
   var resizeTimer = null;
-  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (lastView === "journal") renderTrend(); }, 150); });
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(function () { if (lastView === "journal") renderTrend(); if (lastView === "fellowship" && F) { renderFmScatter(); var sc = $("#fm-scatter"); if (sc) sc.classList.add("in"); } }, 150); });
 })();

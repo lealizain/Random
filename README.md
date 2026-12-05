@@ -5,6 +5,7 @@ A static website with two halves:
 - **Pay atlas** — what every internal medicine subspecialty earns in the United States: by subspecialty,
   across 60 metro areas, in the urban core, suburbs and rural areas, and in private practice versus
   public (government) employment.
+- **Fellowship match**: how hard each internal medicine fellowship was to match into in the 2025 and 2026 NRMP matches, split by MD, DO and IMG applicants.
 - **Journal** — a running log of a money-making journey in medicine, with the logged figures charted over time.
 
 There is no build step and no dependency.
@@ -18,6 +19,7 @@ There is no build step and no dependency.
 | Paths | A card per subspecialty: pay, modeled range, training length, what the field does |
 | Cities | Map and ranking of average physician pay in 60 metros |
 | Employers | All 11 practice settings, and private-vs-public pay per path |
+| Fellowship match | NRMP internal medicine fellowship results for the 2025 and 2026 matches: match rate by fellowship, MD, DO and IMG results, who filled the spots, year-over-year changes, pay against difficulty, and a sortable table of every figure |
 | Journal | A money log; each entry covers how it felt, the numbers, what they mean and what is next, with a chart of the logged figures and a share link per entry |
 | Method | What is published, what is modeled, formulas and sources |
 
@@ -54,4 +56,5 @@ Then open http://localhost:8000. Opening `index.html` directly in a browser also
 - `assets/js/data.js` — specialties, practice settings, model assumptions
 - `assets/js/geo.js` — metro data and simplified U.S. map paths (from us-atlas / U.S. Census Bureau)
 - `assets/js/journal.js` — journal entries (edit this to post)
+- `assets/js/fellowship.js`: NRMP fellowship match figures for the 2025 and 2026 matches (field order documented at the top)
 - `assets/js/app.js` — charts, map, routing, tooltips
